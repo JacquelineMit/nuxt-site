@@ -1,4 +1,8 @@
 <script setup>
+definePageMeta({
+  middleware: ["auth-guard"],
+  // or middleware: 'auth'
+});
 const data = ref([
   { id: 1, name: "Анна Иванова", email: "anna@example.com" },
   { id: 2, name: "Иван Петров", email: "ivan@example.com" },
