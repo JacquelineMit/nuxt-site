@@ -1,10 +1,10 @@
 <script setup>
 import { checkAuth } from "~/api";
 
-const res = await checkAuth();
-if (res.result) {
-  navigateTo("/users");
-}
+// const res = await checkAuth();
+// if (res.result) {
+//   navigateTo("/users");
+// }
 const state = reactive({
   name: "",
   email: "",
