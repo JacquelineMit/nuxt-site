@@ -1,58 +1,54 @@
 <script setup>
+import { h, onMounted, ref, resolveComponent } from "vue";
+
 definePageMeta({
   middleware: ["auth-guard"],
-  // or middleware: 'auth'
 });
-const data = ref([
-  { id: 1, name: "Анна Иванова", email: "anna@example.com" },
-  { id: 2, name: "Иван Петров", email: "ivan@example.com" },
-  { id: 3, name: "Мария Смирнова", email: "maria@example.com" },
-  { id: 4, name: "Алексей Сидоров", email: "alex@example.com" },
-]);
 
+// Nuxt открыт на localhost:3000, сервер API — на localhost:3001
+const API = "http://localhost:3001";
+
+const data = ref([]);
 const name = ref("");
 const email = ref("");
-
-let nextId = Math.max(0, ...data.value.map((user) => user.id)) + 1;
+const errorMessage = ref("");
 
 async function fetchUsers() {
-  const requestFetch = await useRequestFetch();
-  const fet = await requestFetch("http://127.0.0.1:3001/users/get", {
-    credentials: "include",
-  });
-  const data = await fet.json();
-  renderUsers(data.result);
+  try {
+    const response = await fetch(`api/users/get`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const result = await response.json();
+    data.value = result.result ?? [];
+    errorMessage.value = "";
+  } catch (error) {
+    console.error("Ошибка загрузки пользователей:", error);
+    errorMessage.value = error.message;
+  }
 }
 
-async function addUser(user) {
-  const requestFetch = await useRequestFetch();
-  await requestFetch("http://127.0.0.1:3001/user/create", {
+async function addUser() {
+  const formData = new FormData();
+  formData.append("name", name.value.trim());
+  formData.append("email", email.value.trim());
+
+  const response = await fetch(`api/user/create`, {
     method: "POST",
-    body: user,
+    body: formData,
     credentials: "include",
   });
+
+  name.value = "";
+  email.value = "";
+  errorMessage.value = "";
+
   await fetchUsers();
 }
 
-// function addUser() {
-//   const userName = name.value.trim();
-//   const userEmail = email.value.trim();
-
-//   if (!userName || !userEmail) return;
-
-//   data.value.push({
-//     id: nextId++,
-//     name: userName,
-//     email: userEmail,
-//   });
-
-//   name.value = "";
-//   email.value = "";
-// }
-
-function removeUser(id) {
-  data.value = data.value.filter((user) => user.id !== id);
-}
+// Загрузить пользователей при открытии страницы
+onMounted(fetchUsers);
 
 const UButton = resolveComponent("UButton");
 
