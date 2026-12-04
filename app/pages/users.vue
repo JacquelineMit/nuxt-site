@@ -5,28 +5,19 @@ definePageMeta({
   middleware: ["auth-guard"],
 });
 
-// Nuxt открыт на localhost:3000, сервер API — на localhost:3001
-const API = "http://localhost:3001";
-
 const data = ref([]);
 const name = ref("");
 const email = ref("");
 const errorMessage = ref("");
 
 async function fetchUsers() {
-  try {
-    const response = await fetch(`api/users/get`, {
-      method: "GET",
-      credentials: "include",
-    });
+  const response = await fetch(`api/users/get`, {
+    method: "GET",
+    credentials: "include",
+  });
 
-    const result = await response.json();
-    data.value = result.result ?? [];
-    errorMessage.value = "";
-  } catch (error) {
-    console.error("Ошибка загрузки пользователей:", error);
-    errorMessage.value = error.message;
-  }
+  const result = await response.json();
+  data.value = result.result ?? [];
 }
 
 async function addUser() {
