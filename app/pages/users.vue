@@ -15,21 +15,40 @@ const email = ref("");
 
 let nextId = Math.max(0, ...data.value.map((user) => user.id)) + 1;
 
-function addUser() {
-  const userName = name.value.trim();
-  const userEmail = email.value.trim();
-
-  if (!userName || !userEmail) return;
-
-  data.value.push({
-    id: nextId++,
-    name: userName,
-    email: userEmail,
+async function fetchUsers() {
+  const requestFetch = await useRequestFetch();
+  const fet = await requestFetch("http://127.0.0.1:3001/users/get", {
+    credentials: "include",
   });
-
-  name.value = "";
-  email.value = "";
+  const data = await fet.json();
+  renderUsers(data.result);
 }
+
+async function addUser(user) {
+  const requestFetch = await useRequestFetch();
+  await requestFetch("http://127.0.0.1:3001/user/create", {
+    method: "POST",
+    body: user,
+    credentials: "include",
+  });
+  await fetchUsers();
+}
+
+// function addUser() {
+//   const userName = name.value.trim();
+//   const userEmail = email.value.trim();
+
+//   if (!userName || !userEmail) return;
+
+//   data.value.push({
+//     id: nextId++,
+//     name: userName,
+//     email: userEmail,
+//   });
+
+//   name.value = "";
+//   email.value = "";
+// }
 
 function removeUser(id) {
   data.value = data.value.filter((user) => user.id !== id);
