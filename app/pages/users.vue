@@ -1,5 +1,7 @@
 <script setup>
 import { h, onMounted, ref, resolveComponent } from "vue";
+import { fetchUsers } from "~/api";
+import { addUser } from "~/api";
 
 definePageMeta({
   middleware: ["auth-guard"],
@@ -8,39 +10,18 @@ definePageMeta({
 const data = ref([]);
 const name = ref("");
 const email = ref("");
-const errorMessage = ref("");
 
-async function fetchUsers() {
-  const response = await fetch(`api/users/get`, {
-    method: "GET",
-    credentials: "include",
+async function userAdd() {
+  await addUser({
+    name: name.value.trim(),
+    email: email.value.trim(),
   });
-
-  const result = await response.json();
-  data.value = result.result ?? [];
-}
-
-async function addUser() {
-  const formData = new FormData();
-  formData.append("name", name.value.trim());
-  formData.append("email", email.value.trim());
-
-  const response = await fetch(`api/user/create`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-
   name.value = "";
   email.value = "";
-  errorMessage.value = "";
-
   await fetchUsers();
 }
 
-// Загрузить пользователей при открытии страницы
 onMounted(fetchUsers);
-
 const UButton = resolveComponent("UButton");
 
 const columns = [
@@ -65,7 +46,7 @@ const columns = [
 <template>
   <main class="main">
     <h1 class="title">Таблица пользователей</h1>
-    <form class="form" @submit.prevent="addUser">
+    <form class="form" @submit.prevent="userAdd">
       <UFormField class="cont-input" label="Name" name="name">
         <UInput
           v-model="name"

@@ -13,20 +13,26 @@ export async function checkAuth() {
   return data;
 }
 
-async function fetchUsers() {
-  const fet = await requestFetch("/api/get", {
+export async function fetchUsers() {
+  const response = await fetch(`api/users/get`, {
     method: "GET",
     credentials: "include",
   });
-  const data = await fet.json();
-  renderUsers(data.result);
+
+  const body = await response.json();
+  return body.result;
 }
 
 export async function addUser(user) {
-  await requestFetch("/api/create", {
+  const formData = new FormData();
+  formData.append("name", user.name);
+  formData.append("email", user.email);
+  const response = await fetch(`api/user/create`, {
     method: "POST",
-    body: user,
+    body: formData,
     credentials: "include",
   });
+  const body = await response.json();
   await fetchUsers();
+  return body.result;
 }
