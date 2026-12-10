@@ -53,7 +53,7 @@ async function login(email, password) {
   </main>
 </template>
 
-<style>
+<style scoped>
 .main {
   min-height: 100vh;
   margin: 0;
