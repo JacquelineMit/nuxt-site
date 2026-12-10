@@ -1,7 +1,6 @@
 <script setup>
 import { h, onMounted, ref, resolveComponent } from "vue";
-import { fetchUsers } from "~/api";
-import { addUser } from "~/api";
+import { fetchUsers, addUser } from "~/api";
 
 definePageMeta({
   middleware: ["auth-guard"],
@@ -11,17 +10,25 @@ const data = ref([]);
 const name = ref("");
 const email = ref("");
 
-async function userAdd() {
+const onAddUser = async () => {
   await addUser({
     name: name.value.trim(),
     email: email.value.trim(),
   });
+  updateTable();
+  clearUserData();
+};
+
+const clearUserData = () => {
   name.value = "";
   email.value = "";
-  await fetchUsers();
-}
+};
 
-onMounted(fetchUsers);
+const updateTable = async () => {
+  data.value = await fetchUsers();
+};
+
+onMounted(updateTable);
 const UButton = resolveComponent("UButton");
 
 const columns = [
@@ -46,7 +53,7 @@ const columns = [
 <template>
   <main class="main">
     <h1 class="title">Таблица пользователей</h1>
-    <form class="form" @submit.prevent="userAdd">
+    <form class="form" @submit.prevent="onAddUser">
       <UFormField class="cont-input" label="Name" name="name">
         <UInput
           v-model="name"

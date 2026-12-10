@@ -33,6 +33,5 @@ export async function addUser(user) {
     credentials: "include",
   });
   const body = await response.json();
-  await fetchUsers();
   return body.result;
 }
